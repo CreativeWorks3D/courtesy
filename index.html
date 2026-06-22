@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Precifica3D — Acesso Cortesia</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0f1117;
+    color: #e4e4e7;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .card {
+    background: #1a1b23;
+    border: 1px solid #2a2b35;
+    border-radius: 16px;
+    padding: 40px;
+    width: 100%;
+    max-width: 420px;
+  }
+
+  .logo {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #71717a;
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    color: #fafafa;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: #71717a;
+    margin-bottom: 32px;
+    line-height: 1.5;
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #a1a1aa;
+    margin-bottom: 6px;
+  }
+
+  input {
+    width: 100%;
+    padding: 12px 14px;
+    background: #0f1117;
+    border: 1px solid #2a2b35;
+    border-radius: 8px;
+    color: #fafafa;
+    font-size: 15px;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 20px;
+  }
+
+  input:focus {
+    border-color: #7c3aed;
+  }
+
+  input::placeholder {
+    color: #3f3f46;
+  }
+
+  button {
+    width: 100%;
+    padding: 14px;
+    background: #7c3aed;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 8px;
+  }
+
+  button:hover { background: #6d28d9; }
+  button:active { background: #5b21b6; }
+
+  button:disabled {
+    background: #3f3f46;
+    cursor: not-allowed;
+  }
+
+  .status {
+    margin-top: 20px;
+    padding: 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+    display: none;
+  }
+
+  .status.success {
+    display: block;
+    background: #052e16;
+    border: 1px solid #166534;
+    color: #4ade80;
+  }
+
+  .status.error {
+    display: block;
+    background: #450a0a;
+    border: 1px solid #991b1b;
+    color: #fca5a5;
+  }
+
+  .status.loading {
+    display: block;
+    background: #1e1b4b;
+    border: 1px solid #3730a3;
+    color: #a5b4fc;
+  }
+
+  .history {
+    margin-top: 32px;
+    border-top: 1px solid #2a2b35;
+    padding-top: 24px;
+  }
+
+  .history h2 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #a1a1aa;
+    margin-bottom: 12px;
+  }
+
+  .history-list {
+    list-style: none;
+    max-height: 180px;
+    overflow-y: auto;
+  }
+
+  .history-list li {
+    font-size: 13px;
+    color: #71717a;
+    padding: 8px 0;
+    border-bottom: 1px solid #1f2028;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .history-list li span.name { color: #e4e4e7; }
+  .history-list li span.date { color: #52525b; font-size: 12px; white-space: nowrap; }
+
+  .empty {
+    font-size: 13px;
+    color: #3f3f46;
+    font-style: italic;
+  }
+
+  #login-screen .lock-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+  }
+
+  #main-screen { display: none; }
+</style>
+</head>
+<body>
+
+<!-- TELA DE SENHA -->
+<div class="card" id="login-screen">
+  <div class="logo">Creative Works 3D</div>
+  <div class="lock-icon">&#x1F512;</div>
+  <h1>Painel Admin</h1>
+  <p class="subtitle">Digite a senha de administrador para acessar.</p>
+
+  <label for="senha">Senha</label>
+  <input type="password" id="senha" placeholder="Senha de acesso" onkeydown="if(event.key==='Enter') verificarSenha()">
+
+  <button onclick="verificarSenha()">Entrar</button>
+
+  <div id="login-status" class="status"></div>
+</div>
+
+<!-- TELA PRINCIPAL -->
+<div class="card" id="main-screen">
+  <div class="logo">Creative Works 3D</div>
+  <h1>Acesso Cortesia</h1>
+  <p class="subtitle">Libere o acesso ao Precifica3D sem cobranca. A pessoa recebe o e-mail com login e senha automaticamente.</p>
+
+  <label for="nome">Nome</label>
+  <input type="text" id="nome" placeholder="Nome completo">
+
+  <label for="email">E-mail</label>
+  <input type="email" id="email" placeholder="email@exemplo.com">
+
+  <button id="btn" onclick="liberarAcesso()">Liberar acesso</button>
+
+  <div id="status" class="status"></div>
+
+  <div class="history">
+    <h2>Acessos liberados</h2>
+    <ul class="history-list" id="historico"></ul>
+    <p class="empty" id="vazio">Nenhum acesso liberado ainda.</p>
+  </div>
+</div>
+
+<script>
+  const WEBHOOK_URL = 'https://eo72dsank53nbdx.m.pipedream.net/?token=precifica3d-x7k9p2qz';
+  const SENHA_ADMIN = 'cw3d2026';
+
+  // ===== LOGIN =====
+  function verificarSenha() {
+    const senha = document.getElementById('senha').value;
+    const status = document.getElementById('login-status');
+
+    if (senha === SENHA_ADMIN) {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('main-screen').style.display = 'block';
+      sessionStorage.setItem('admin_auth', 'true');
+      carregarHistorico();
+    } else {
+      status.className = 'status error';
+      status.textContent = 'Senha incorreta.';
+    }
+  }
+
+  // Auto-login se já autenticou nesta sessão
+  if (sessionStorage.getItem('admin_auth') === 'true') {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('main-screen').style.display = 'block';
+  }
+
+  // ===== HISTORICO =====
+  function carregarHistorico() {
+    const lista = document.getElementById('historico');
+    const vazio = document.getElementById('vazio');
+    const dados = JSON.parse(localStorage.getItem('cortesias') || '[]');
+
+    lista.innerHTML = '';
+    if (dados.length === 0) {
+      vazio.style.display = 'block';
+      return;
+    }
+    vazio.style.display = 'none';
+
+    [...dados].reverse().forEach(item => {
+      const li = document.createElement('li');
+      li.innerHTML = '<span class="name">' + item.nome + ' (' + item.email + ')</span><span class="date">' + item.data + '</span>';
+      lista.appendChild(li);
+    });
+  }
+
+  function salvarHistorico(nome, email) {
+    const dados = JSON.parse(localStorage.getItem('cortesias') || '[]');
+    const agora = new Date();
+    const data = agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    dados.push({ nome: nome, email: email, data: data });
+    localStorage.setItem('cortesias', JSON.stringify(dados));
+    carregarHistorico();
+  }
+
+  // ===== LIBERAR ACESSO =====
+  async function liberarAcesso() {
+    const nome = document.getElementById('nome').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const btn = document.getElementById('btn');
+    const status = document.getElementById('status');
+
+    if (!nome || !email) {
+      status.className = 'status error';
+      status.textContent = 'Preencha o nome e o e-mail.';
+      return;
+    }
+
+    if (!email.includes('@') || !email.includes('.')) {
+      status.className = 'status error';
+      status.textContent = 'E-mail invalido.';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Enviando...';
+    status.className = 'status loading';
+    status.textContent = 'Criando acesso e enviando e-mail...';
+
+    try {
+      const response = await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          event: 'PURCHASE_APPROVED',
+          data: {
+            buyer: {
+              email: email,
+              name: nome
+            }
+          }
+        })
+      });
+
+      if (response.ok) {
+        status.className = 'status success';
+        status.textContent = 'Acesso liberado! E-mail com login e senha enviado para ' + email + '.';
+        salvarHistorico(nome, email);
+        document.getElementById('nome').value = '';
+        document.getElementById('email').value = '';
+      } else {
+        throw new Error('Resposta inesperada: ' + response.status);
+      }
+    } catch (erro) {
+      status.className = 'status error';
+      status.textContent = 'Erro ao liberar acesso. Verifique sua conexao e tente novamente.';
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Liberar acesso';
+  }
+
+  carregarHistorico();
+</script>
+
+</body>
+</html>
