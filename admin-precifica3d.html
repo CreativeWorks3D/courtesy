@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Precifica3D — Painel Admin</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0f1117;
+    color: #e4e4e7;
+    min-height: 100vh;
+  }
+
+  /* ===== LOGIN ===== */
+  .login-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .login-card {
+    background: #1a1b23;
+    border: 1px solid #2a2b35;
+    border-radius: 16px;
+    padding: 40px;
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .login-card .logo {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #71717a;
+    margin-bottom: 8px;
+  }
+
+  .login-card h1 {
+    font-size: 22px;
+    font-weight: 600;
+    color: #fafafa;
+    margin-bottom: 6px;
+  }
+
+  .login-card .subtitle {
+    font-size: 14px;
+    color: #71717a;
+    margin-bottom: 28px;
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #a1a1aa;
+    margin-bottom: 6px;
+  }
+
+  input {
+    width: 100%;
+    padding: 12px 14px;
+    background: #0f1117;
+    border: 1px solid #2a2b35;
+    border-radius: 8px;
+    color: #fafafa;
+    font-size: 15px;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 16px;
+  }
+
+  input:focus { border-color: #7c3aed; }
+  input::placeholder { color: #3f3f46; }
+
+  button, .btn {
+    width: 100%;
+    padding: 12px;
+    background: #7c3aed;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  button:hover { background: #6d28d9; }
+  button:disabled { background: #3f3f46; cursor: not-allowed; }
+
+  .btn-sm {
+    width: auto;
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid #2a2b35;
+    color: #a1a1aa;
+  }
+
+  .btn-ghost:hover { background: #1a1b23; border-color: #3f3f46; }
+
+  .btn-danger {
+    background: #991b1b;
+  }
+
+  .btn-danger:hover { background: #7f1d1d; }
+
+  .error-msg {
+    margin-top: 12px;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    background: #450a0a;
+    border: 1px solid #991b1b;
+    color: #fca5a5;
+    display: none;
+  }
+
+  /* ===== DASHBOARD ===== */
+  .dashboard { display: none; }
+
+  .topbar {
+    background: #1a1b23;
+    border-bottom: 1px solid #2a2b35;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .topbar-logo {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #71717a;
+  }
+
+  .topbar h1 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #fafafa;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .user-email {
+    font-size: 12px;
+    color: #71717a;
+  }
+
+  .content {
+    padding: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* Stats Cards */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: #1a1b23;
+    border: 1px solid #2a2b35;
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .stat-card .stat-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #71717a;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+
+  .stat-card .stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: #fafafa;
+  }
+
+  .stat-card .stat-sub {
+    font-size: 12px;
+    color: #52525b;
+    margin-top: 4px;
+  }
+
+  /* Search */
+  .search-bar {
+    margin-bottom: 20px;
+    position: relative;
+  }
+
+  .search-bar input {
+    margin-bottom: 0;
+    padding-left: 40px;
+  }
+
+  .search-bar::before {
+    content: '🔍';
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+  }
+
+  /* Client Table */
+  .table-container {
+    background: #1a1b23;
+    border: 1px solid #2a2b35;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .table-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid #2a2b35;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .table-header h2 {
+    font-size: 15px;
+    font-weight: 600;
+    color: #fafafa;
+  }
+
+  .table-count {
+    font-size: 12px;
+    color: #71717a;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th {
+    text-align: left;
+    padding: 12px 20px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #71717a;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid #2a2b35;
+    background: #15161d;
+  }
+
+  td {
+    padding: 14px 20px;
+    font-size: 13px;
+    border-bottom: 1px solid #1f2028;
+    color: #e4e4e7;
+  }
+
+  tr:hover td {
+    background: #1f2028;
+    cursor: pointer;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .badge-pago {
+    background: #052e16;
+    color: #4ade80;
+  }
+
+  .badge-cortesia {
+    background: #1e1b4b;
+    color: #a5b4fc;
+  }
+
+  .badge-ativo {
+    background: #052e16;
+    color: #4ade80;
+  }
+
+  .badge-inativo {
+    background: #450a0a;
+    color: #fca5a5;
+  }
+
+  /* Client Detail Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .modal-overlay.open {
+    display: flex;
+  }
+
+  .modal {
+    background: #1a1b23;
+    border: 1px solid #2a2b35;
+    border-radius: 16px;
+    padding: 32px;
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+  }
+
+  .modal-header h2 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #fafafa;
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    color: #71717a;
+    font-size: 24px;
+    cursor: pointer;
+    width: auto;
+    padding: 0;
+  }
+
+  .modal-close:hover { color: #fafafa; background: none; }
+
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid #1f2028;
+    font-size: 14px;
+  }
+
+  .detail-label {
+    color: #71717a;
+  }
+
+  .detail-value {
+    color: #fafafa;
+    text-align: right;
+    word-break: break-all;
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #a1a1aa;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 24px;
+    margin-bottom: 12px;
+  }
+
+  .device-card {
+    background: #0f1117;
+    border: 1px solid #2a2b35;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+
+  .device-card .device-type {
+    color: #fafafa;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  .device-card .device-info {
+    color: #71717a;
+    font-size: 12px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: #3f3f46;
+    font-size: 14px;
+  }
+
+  .loading {
+    text-align: center;
+    padding: 48px 24px;
+    color: #71717a;
+    font-size: 14px;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .content { padding: 16px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    th, td { padding: 10px 12px; font-size: 12px; }
+    .hide-mobile { display: none; }
+    .topbar { padding: 12px 16px; }
+    .modal { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== TELA DE LOGIN ===== -->
+<div class="login-container" id="loginScreen">
+  <div class="login-card">
+    <div class="logo">Creative Works 3D</div>
+    <h1>Painel Admin</h1>
+    <p class="subtitle">Acesse com sua conta de administrador.</p>
+
+    <label for="loginEmail">E-mail</label>
+    <input type="email" id="loginEmail" placeholder="admin@email.com">
+
+    <label for="loginSenha">Senha</label>
+    <input type="password" id="loginSenha" placeholder="Senha" onkeydown="if(event.key==='Enter') fazerLogin()">
+
+    <button onclick="fazerLogin()" id="loginBtn">Entrar</button>
+
+    <div class="error-msg" id="loginError"></div>
+  </div>
+</div>
+
+<!-- ===== DASHBOARD ===== -->
+<div class="dashboard" id="dashboard">
+
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div>
+        <div class="topbar-logo">Creative Works 3D</div>
+        <h1>Painel Admin</h1>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="user-email" id="adminEmail"></span>
+      <button class="btn-sm btn-ghost" onclick="fazerLogout()">Sair</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Total de clientes</div>
+        <div class="stat-value" id="statTotal">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Vendas pagas</div>
+        <div class="stat-value" id="statPagos">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Cortesias</div>
+        <div class="stat-value" id="statCortesias">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Ativos (30 dias)</div>
+        <div class="stat-value" id="statAtivos">-</div>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Buscar por nome ou e-mail..." oninput="filtrarClientes()">
+    </div>
+
+    <!-- Client Table -->
+    <div class="table-container">
+      <div class="table-header">
+        <h2>Clientes</h2>
+        <span class="table-count" id="tableCount"></span>
+      </div>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>E-mail</th>
+              <th>Tipo</th>
+              <th class="hide-mobile">Data</th>
+              <th class="hide-mobile">Status</th>
+              <th class="hide-mobile">Ultimo login</th>
+            </tr>
+          </thead>
+          <tbody id="clientesTbody">
+            <tr><td colspan="6" class="loading">Carregando clientes...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== MODAL DETALHES ===== -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this) fecharModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+  // ===== FIREBASE CONFIG =====
+  const firebaseConfig = {
+    apiKey: "AIzaSyB_TmUQN_JQwYh-QQzdmehMhqe1Apnqwv8",
+    authDomain: "calculadora3d-5d2db.firebaseapp.com",
+    projectId: "calculadora3d-5d2db",
+    storageBucket: "calculadora3d-5d2db.firebasestorage.app",
+    messagingSenderId: "40753148792",
+    appId: "1:40753148792:web:8b900e70fbdbcb3eea8e8d"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+
+  let todosClientes = [];
+
+  // ===== AUTH =====
+  auth.onAuthStateChanged(function(user) {
+    if (user) {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+      document.getElementById('adminEmail').textContent = user.email;
+      carregarClientes();
+    } else {
+      document.getElementById('loginScreen').style.display = 'flex';
+      document.getElementById('dashboard').style.display = 'none';
+    }
+  });
+
+  async function fazerLogin() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const senha = document.getElementById('loginSenha').value;
+    const btn = document.getElementById('loginBtn');
+    const erro = document.getElementById('loginError');
+
+    if (!email || !senha) {
+      erro.style.display = 'block';
+      erro.textContent = 'Preencha e-mail e senha.';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Entrando...';
+    erro.style.display = 'none';
+
+    try {
+      await auth.signInWithEmailAndPassword(email, senha);
+    } catch (e) {
+      erro.style.display = 'block';
+      if (e.code === 'auth/user-not-found' || e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential') {
+        erro.textContent = 'E-mail ou senha incorretos.';
+      } else {
+        erro.textContent = 'Erro ao fazer login: ' + e.message;
+      }
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Entrar';
+  }
+
+  function fazerLogout() {
+    auth.signOut();
+  }
+
+  // ===== CARREGAR CLIENTES =====
+  function carregarClientes() {
+    db.collection('clientes').onSnapshot(function(snapshot) {
+      todosClientes = [];
+      snapshot.forEach(function(doc) {
+        const data = doc.data();
+        data.id = doc.id;
+        todosClientes.push(data);
+      });
+
+      // Ordenar por data de compra (mais recente primeiro)
+      todosClientes.sort(function(a, b) {
+        return new Date(b.dataCompra || 0) - new Date(a.dataCompra || 0);
+      });
+
+      atualizarStats();
+      renderizarTabela(todosClientes);
+    }, function(error) {
+      console.error('Erro ao carregar clientes:', error);
+      document.getElementById('clientesTbody').innerHTML =
+        '<tr><td colspan="6" class="empty-state">Erro ao carregar dados. Verifique as regras do Firestore.</td></tr>';
+    });
+  }
+
+  // ===== STATS =====
+  function atualizarStats() {
+    const total = todosClientes.length;
+    const pagos = todosClientes.filter(function(c) { return c.tipoAcesso === 'pago'; }).length;
+    const cortesias = todosClientes.filter(function(c) { return c.tipoAcesso === 'cortesia'; }).length;
+
+    const trintaDiasAtras = new Date();
+    trintaDiasAtras.setDate(trintaDiasAtras.getDate() - 30);
+    const ativos = todosClientes.filter(function(c) {
+      return c.ultimoLogin && new Date(c.ultimoLogin) > trintaDiasAtras;
+    }).length;
+
+    document.getElementById('statTotal').textContent = total;
+    document.getElementById('statPagos').textContent = pagos;
+    document.getElementById('statCortesias').textContent = cortesias;
+    document.getElementById('statAtivos').textContent = ativos;
+  }
+
+  // ===== TABELA =====
+  function renderizarTabela(clientes) {
+    const tbody = document.getElementById('clientesTbody');
+    const count = document.getElementById('tableCount');
+    count.textContent = clientes.length + ' cliente' + (clientes.length !== 1 ? 's' : '');
+
+    if (clientes.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Nenhum cliente encontrado.</td></tr>';
+      return;
+    }
+
+    let html = '';
+    clientes.forEach(function(c) {
+      const dataCompra = c.dataCompra ? formatarData(c.dataCompra) : '-';
+      const ultimoLogin = c.ultimoLogin ? formatarData(c.ultimoLogin) : 'Nunca';
+      const tipoBadge = c.tipoAcesso === 'pago'
+        ? '<span class="badge badge-pago">Pago</span>'
+        : '<span class="badge badge-cortesia">Cortesia</span>';
+      const statusBadge = '<span class="badge badge-' + (c.status || 'ativo') + '">' + capitalizar(c.status || 'ativo') + '</span>';
+
+      html += '<tr onclick="abrirDetalhes(\'' + c.id + '\')">';
+      html += '<td><strong>' + escapeHtml(c.nome || '-') + '</strong></td>';
+      html += '<td>' + escapeHtml(c.email || '-') + '</td>';
+      html += '<td>' + tipoBadge + '</td>';
+      html += '<td class="hide-mobile">' + dataCompra + '</td>';
+      html += '<td class="hide-mobile">' + statusBadge + '</td>';
+      html += '<td class="hide-mobile">' + ultimoLogin + '</td>';
+      html += '</tr>';
+    });
+
+    tbody.innerHTML = html;
+  }
+
+  // ===== BUSCA =====
+  function filtrarClientes() {
+    const termo = document.getElementById('searchInput').value.toLowerCase().trim();
+    if (!termo) {
+      renderizarTabela(todosClientes);
+      return;
+    }
+
+    const filtrados = todosClientes.filter(function(c) {
+      return (c.nome || '').toLowerCase().includes(termo) ||
+             (c.email || '').toLowerCase().includes(termo);
+    });
+
+    renderizarTabela(filtrados);
+  }
+
+  // ===== MODAL DETALHES =====
+  function abrirDetalhes(clienteId) {
+    const cliente = todosClientes.find(function(c) { return c.id === clienteId; });
+    if (!cliente) return;
+
+    const dispositivos = cliente.dispositivos || [];
+    let dispositivosHtml = '';
+
+    if (dispositivos.length === 0) {
+      dispositivosHtml = '<div style="color: #3f3f46; font-size: 13px; font-style: italic;">Nenhum dispositivo registrado ainda.</div>';
+    } else {
+      dispositivos.forEach(function(d) {
+        const val = d.mapValue ? d.mapValue.fields : d;
+        const tipo = (val.tipo ? val.tipo.stringValue || val.tipo : '-');
+        const navegador = (val.navegador ? val.navegador.stringValue || val.navegador : '-');
+        const so = (val.so ? val.so.stringValue || val.so : '-');
+        const ultimo = (val.ultimoAcesso ? val.ultimoAcesso.stringValue || val.ultimoAcesso : '-');
+
+        dispositivosHtml += '<div class="device-card">';
+        dispositivosHtml += '<div class="device-type">' + escapeHtml(String(tipo)) + '</div>';
+        dispositivosHtml += '<div class="device-info">' + escapeHtml(String(navegador)) + ' / ' + escapeHtml(String(so)) + '</div>';
+        if (ultimo && ultimo !== '-') {
+          dispositivosHtml += '<div class="device-info">Ultimo acesso: ' + formatarData(String(ultimo)) + '</div>';
+        }
+        dispositivosHtml += '</div>';
+      });
+    }
+
+    const html = '' +
+      '<div class="modal-header">' +
+        '<h2>' + escapeHtml(cliente.nome || 'Cliente') + '</h2>' +
+        '<button class="modal-close" onclick="fecharModal()">&times;</button>' +
+      '</div>' +
+
+      '<div class="detail-row">' +
+        '<span class="detail-label">E-mail</span>' +
+        '<span class="detail-value">' + escapeHtml(cliente.email || '-') + '</span>' +
+      '</div>' +
+
+      '<div class="detail-row">' +
+        '<span class="detail-label">Tipo de acesso</span>' +
+        '<span class="detail-value">' +
+          (cliente.tipoAcesso === 'pago'
+            ? '<span class="badge badge-pago">Pago</span>'
+            : '<span class="badge badge-cortesia">Cortesia</span>') +
+        '</span>' +
+      '</div>' +
+
+      '<div class="detail-row">' +
+        '<span class="detail-label">Data da compra</span>' +
+        '<span class="detail-value">' + (cliente.dataCompra ? formatarData(cliente.dataCompra) : '-') + '</span>' +
+      '</div>' +
+
+      '<div class="detail-row">' +
+        '<span class="detail-label">Transacao</span>' +
+        '<span class="detail-value">' + escapeHtml(cliente.transacaoId || '-') + '</span>' +
+      '</div>' +
+
+      '<div class="detail-row">' +
+        '<span class="detail-label">Status</span>' +
+        '<span class="detail-value"><span class="badge badge-' + (cliente.status || 'ativo') + '">' + capitalizar(cliente.status || 'ativo') + '</span></span>' +
+      '</div>' +
+
+      '<div class="detail-row">' +
+        '<span class="detail-label">Ultimo login</span>' +
+        '<span class="detail-value">' + (cliente.ultimoLogin ? formatarData(cliente.ultimoLogin) : 'Nunca') + '</span>' +
+      '</div>' +
+
+      '<div class="detail-row">' +
+        '<span class="detail-label">Total de logins</span>' +
+        '<span class="detail-value">' + (cliente.totalLogins || 0) + '</span>' +
+      '</div>' +
+
+      '<div class="section-title">Dispositivos (' + dispositivos.length + '/2)</div>' +
+      dispositivosHtml +
+
+      '<div style="margin-top: 24px; display: flex; gap: 8px;">' +
+        '<button class="btn-sm btn-ghost" onclick="alternarStatus(\'' + cliente.id + '\', \'' + (cliente.status || 'ativo') + '\')">' +
+          ((cliente.status || 'ativo') === 'ativo' ? 'Desativar conta' : 'Reativar conta') +
+        '</button>' +
+      '</div>';
+
+    document.getElementById('modalContent').innerHTML = html;
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  function fecharModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+
+  // ===== AÇÕES =====
+  async function alternarStatus(clienteId, statusAtual) {
+    const novoStatus = statusAtual === 'ativo' ? 'inativo' : 'ativo';
+    try {
+      await db.collection('clientes').doc(clienteId).update({ status: novoStatus });
+      fecharModal();
+    } catch (e) {
+      alert('Erro ao alterar status: ' + e.message);
+    }
+  }
+
+  // ===== UTILITÁRIOS =====
+  function formatarData(isoString) {
+    try {
+      const d = new Date(isoString);
+      if (isNaN(d.getTime())) return '-';
+      return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    } catch (e) {
+      return '-';
+    }
+  }
+
+  function capitalizar(str) {
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+</script>
+
+</body>
+</html>
